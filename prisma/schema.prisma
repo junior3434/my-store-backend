@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model Product {
+  id        String   @id @default(cuid())
+  name      String
+  sku       String   @unique
+  price     Float
+  stock     Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model Counterparty {
+  id        String     @id @default(cuid())
+  name      String
+  email     String?
+  phone     String?
+  createdAt DateTime   @default(now())
+  documents Document[]
+}
+
+model Document {
+  id             String       @id @default(cuid())
+  number         String       @unique
+  type           DocumentType
+  total          Float
+  counterpartyId String?
+  counterparty   Counterparty? @relation(fields: [counterpartyId], references: [id], onDelete: SetNull)
+  createdAt      DateTime     @default(now())
+}
+
+enum DocumentType {
+  SALE
+  PURCHASE
+}
